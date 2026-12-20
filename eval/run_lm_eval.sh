@@ -5,7 +5,7 @@
 #       mmlu_redux_generative (0-shot, 5,330 questions),
 #       gpqa_diamond_nothink (only if this account can open the gated dataset Idavidrein/gpqa)
 #   call 2, thinking mode, Qwen3 card sampling, up to 32k new tokens:
-#       aime24_thinking (1 sample per problem)
+#       aime24_thinking, aime25_thinking (1 sample per problem)
 #
 # Usage: eval/run_lm_eval.sh <model_path_or_repo> <label> [nothink|think|all]
 # Output: results/lm_eval/<label>/, logs/lm_eval_<label>_{nothink,think}.log
@@ -37,7 +37,7 @@ fi
 if [[ $PART == all || $PART == think ]]; then
   lm_eval run --model vllm \
     --model_args "pretrained=$MODEL,dtype=auto,gpu_memory_utilization=0.90,max_model_len=40960,seed=0,enable_thinking=True,think_end_token=</think>" \
-    --tasks aime24_thinking "${OUT[@]}" \
+    --tasks aime24_thinking,aime25_thinking "${OUT[@]}" \
     > "logs/lm_eval_${LABEL}_think.log" 2>&1
   grep -aE "^\|" "logs/lm_eval_${LABEL}_think.log" || true
 fi

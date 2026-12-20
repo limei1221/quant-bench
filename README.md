@@ -76,7 +76,7 @@ _Not run yet._
 
 ### Evaluate
 
-Evaluate model quality using lm_eval: MMLU-Redux and GPQA Diamond in non-thinking mode (greedy), AIME24 in thinking mode (one sample per problem).
+Evaluate model quality using lm_eval: MMLU-Redux and GPQA Diamond in non-thinking mode (greedy), AIME24 and AIME25 in thinking mode (one sample per problem). The AIME score pools both years into one 60-problem score; `score_thinking.py` also reports each year.
 
 Run it on 4 models: BF16, W4A16_ASYM (AWQ), W8A8 (INT8) and FP8_BLOCK.
 

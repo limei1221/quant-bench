@@ -1,4 +1,4 @@
-"""Scoring helpers for aime24_thinking and gpqa_diamond_nothink.
+"""Scoring helpers for aime24_thinking, aime25_thinking and gpqa_diamond_nothink.
 
 lm-eval's `repeats: N` sends N sampled generations per question, but the stock AIME and
 GPQA scorers look only at results[0]. These score every generation and report:

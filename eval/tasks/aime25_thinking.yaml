@@ -1,0 +1,37 @@
+# AIME 2025 (30 problems, I + II) in Qwen3 thinking mode, one sample per problem.
+# Prompt uses Qwen's recommended math instruction; sampling follows the Qwen3 model card
+# (temperature 0.6, top_p 0.95, top_k 20, min_p 0, no greedy decoding, up to 32k new tokens).
+# Run with enable_thinking=True and think_end_token=</think> (see eval/run_lm_eval.sh).
+task: aime25_thinking
+dataset_path: math-ai/aime25
+output_type: generate_until
+test_split: test
+doc_to_text: "{{problem}}\nPlease reason step by step, and put your final answer within \\boxed{}."
+doc_to_target: "{{answer}}"
+process_results: !function reasoning_utils.aime_process_results
+repeats: 1
+# pass every sample to process_results (lm-eval's default filter keeps only the first)
+filter_list:
+  - name: all_samples
+    filter:
+      - function: take_first_k
+        k: 1
+num_fewshot: 0
+generation_kwargs:
+  until:
+    - "<|im_end|>"
+  do_sample: true
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_gen_toks: 32768
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: pass_at_n
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1
