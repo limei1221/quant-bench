@@ -2,6 +2,10 @@
 
 This project quantizes [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) to INT4 (W4A16), INT8 and FP8 (both W8A8) with [llm-compressor](https://github.com/vllm-project/llm-compressor), measures each model's quality with WikiText-2 perplexity and [lm_eval](https://github.com/eleutherai/lm-evaluation-harness), and benchmarks serving with [vLLM](https://github.com/vllm-project/vllm) to show which workloads each model suits.
 
+All results were measured on one NVIDIA H100 80GB HBM3 (compute capability 9.0), driver 595.91.07, with Python 3.12.16 and PyTorch 2.14.0 built for CUDA 13.2.
+
+FP8 compute needs an NVIDIA GPU with compute capability 8.9+ (Ada Lovelace, Hopper or Blackwell). On older GPUs vLLM runs FP8 checkpoints as weight-only FP8, so the FP8 speedups in this README won't carry over.
+
 ### Setup
 
 One virtual environment in the repo (`.venv/`), used by every script. llmcompressor 0.15.0 is the newest release that shares `compressed-tensors` 0.20.1 with vllm 0.35.0.
@@ -11,8 +15,6 @@ uv venv .venv --python 3.12
 uv pip install --no-cache -p .venv vllm==0.35.0 llmcompressor==0.15.0 "lm_eval[vllm]==0.4.13" --torch-backend=auto
 source .venv/bin/activate
 ```
-
-All results in this README were measured on one NVIDIA H100 80GB HBM3 (compute capability 9.0), driver 595.91.07, with Python 3.12.16 and PyTorch 2.14.0 built for CUDA 13.2. FP8 needs an NVIDIA GPU with compute capability 8.9+ (Ada Lovelace or Hopper).
 
 ### Quantization
 
@@ -128,7 +130,7 @@ python bench/summarize.py                 # -> results/bench/summary.csv
 python bench/plot_bench.py                # -> results/bench/{throughput,ttft,tpot}.png
 ```
 
-Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them.
+Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them. The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`.
 
 | Model | Output throughput (tok/s) ↑ | TTFT p50 (ms) ↓ | TTFT p99 (ms) ↓ | TPOT p50 (ms) ↓ | TPOT p99 (ms) ↓ | Peak GPU memory (MiB) |
 |---|---|---|---|---|---|---|
@@ -137,7 +139,7 @@ Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highes
 | Qwen3-8B-W8A8-Dynamic-Per-Token | 254 / 3,984 / 5,704 / 6,775 | 42 / 61 / 102 / 14,582 | 50 / 134 / 188 / 32,750 | 4.88 / 10.70 / 23.66 / 35.41 | 5.23 / 14.68 / 29.05 / 36.08 | 73,545 |
 | Qwen3-8B-FP8-Block | 254 / 3,987 / 5,719 / 6,695 | 40 / 55 / 96 / 14,641 | 56 / 120 / 182 / 33,253 | 4.70 / 10.05 / 20.43 / 36.15 | 4.99 / 13.83 / 28.27 / 36.84 | 73,719 |
 
-The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
+Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
 
 ![Output throughput vs request rate](results/bench/throughput.png)
 ![TTFT p50 and p99 vs request rate](results/bench/ttft.png)
