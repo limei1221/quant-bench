@@ -44,8 +44,7 @@ def quant_table():
         rows.append(f"| {m} | {r['method']} | {calib} | {r['total_s'] / 60:.1f} min | "
                     f"{r['peak_gpu_mem_gib']:.1f} GiB | {r['weights_gib']:.2f} GiB | "
                     f"{r['weights_gib'] / bf16:.0%} |")
-    envs = sorted({f"{r['gpu']}, llm-compressor {r['llmcompressor']}" for r in runs.values()})
-    rows += ["", f"Measured on {'; '.join(envs)}. Quantize time excludes the model download; "
+    rows += ["", "Quantize time excludes the model download; "
                  "peak GPU memory is PyTorch's peak allocation during the run."]
     return "\n".join(rows)
 
