@@ -1,0 +1,7 @@
+# quantized model weights (5.7 GB / 8.9 GB) - keep out of git
+models/
+logs/
+__pycache__/
+*.pyc
+data/
+.venv/

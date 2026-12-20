@@ -1,0 +1,38 @@
+# GPQA-Diamond (198 questions) in Qwen3 non-thinking mode, greedy, one answer per question.
+# Choices are shuffled by lm-eval's GPQA process_docs (seeded by lm-eval --seed, so every
+# model sees the same order). The prompt asks for a fixed answer phrase so the letter can be
+# extracted reliably.
+# Needs access to the gated dataset Idavidrein/gpqa (accept its terms on the Hub + HF token).
+task: gpqa_diamond_nothink
+dataset_path: Idavidrein/gpqa
+dataset_name: gpqa_diamond
+output_type: generate_until
+process_docs: !function reasoning_utils.gpqa_process_docs
+training_split: train
+test_split: train
+doc_to_text: "What is the correct answer to this question: {{Question}}\nChoices:\n(A) {{choice1}}\n(B) {{choice2}}\n(C) {{choice3}}\n(D) {{choice4}}\nPlease reason step by step, and finish your response with \"The answer is (X)\" where X is the letter of the correct choice."
+doc_to_target: answer
+process_results: !function reasoning_utils.gpqa_process_results
+repeats: 1
+# pass every sample to process_results (lm-eval's default filter keeps only the first)
+filter_list:
+  - name: all_samples
+    filter:
+      - function: take_first_k
+        k: 1
+num_fewshot: 0
+generation_kwargs:
+  until:
+    - "<|im_end|>"
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 2048
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: pass_at_n
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1
