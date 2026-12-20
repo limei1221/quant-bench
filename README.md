@@ -129,28 +129,23 @@ bench/run_bench.sh ./models/Qwen3-8B-W4A16-ASYM-AWQ         w4a16_asym_awq "1 4 
 bench/run_bench.sh ./models/Qwen3-8B-W8A8-Dynamic-Per-Token w8a8           "1 4 8 16 24 32 inf"
 bench/run_bench.sh ./models/Qwen3-8B-FP8-Block              fp8_block      "1 4 8 16 24 32 inf"
 python bench/summarize.py                 # -> results/bench/summary.csv
+python bench/plot_bench.py                # -> results/bench/{throughput,ttft,tpot}.png
 ```
 
-| Model | Rate (req/s) | Output throughput (tok/s) ↑ | TTFT p50 (ms) ↓ | TTFT p99 (ms) ↓ | TPOT p50 (ms) ↓ | TPOT p99 (ms) ↓ | Peak GPU memory (MiB) |
-|---|---|---|---|---|---|---|---|
-| Qwen3-8B (BF16) | 1 | 254 | 47 | 60 | 6.87 | 7.31 | 73,545 |
-|  | 16 | 3,934 | 80 | 196 | 16.49 | 22.49 | 73,545 |
-|  | 24 | 5,159 | 513 | 3,966 | 45.97 | 47.58 | 73,547 |
-|  | inf | 5,306 | 19,054 | 42,635 | 45.81 | 47.08 | 73,547 |
-| W4A16_ASYM (AWQ) | 1 | 254 | 49 | 60 | 5.08 | 5.51 | 73,489 |
-|  | 16 | 3,941 | 93 | 223 | 18.02 | 24.56 | 73,493 |
-|  | 24 | 4,990 | 1,357 | 5,638 | 48.44 | 49.41 | 73,493 |
-|  | inf | 4,988 | 20,678 | 45,625 | 48.40 | 49.49 | 73,493 |
-| W8A8 (INT8) | 1 | 254 | 42 | 50 | 4.88 | 5.23 | 73,541 |
-|  | 16 | 3,984 | 61 | 134 | 10.70 | 14.68 | 73,541 |
-|  | 24 | 5,704 | 102 | 188 | 23.66 | 29.05 | 73,543 |
-|  | inf | 6,775 | 14,582 | 32,750 | 35.41 | 36.08 | 73,545 |
-| FP8_BLOCK | 1 | 254 | 40 | 56 | 4.70 | 4.99 | 73,719 |
-|  | 16 | 3,987 | 55 | 120 | 10.05 | 13.83 | 73,719 |
-|  | 24 | 5,719 | 96 | 182 | 20.43 | 28.27 | 73,719 |
-|  | inf | 6,695 | 14,641 | 33,253 | 36.15 | 36.84 | 73,719 |
+| Model | Output throughput (tok/s) ↑ | TTFT p50 (ms) ↓ | TTFT p99 (ms) ↓ | TPOT p50 (ms) ↓ | TPOT p99 (ms) ↓ | Peak GPU memory (MiB) |
+|---|---|---|---|---|---|---|
+| Qwen3-8B (BF16) | 254 / 3,934 / 5,159 / 5,306 | 47 / 80 / 513 / 19,054 | 60 / 196 / 3,966 / 42,635 | 6.87 / 16.49 / 45.97 / 45.81 | 7.31 / 22.49 / 47.58 / 47.08 | 73,547 |
+| W4A16_ASYM (AWQ) | 254 / 3,941 / 4,990 / 4,988 | 49 / 93 / 1,357 / 20,678 | 60 / 223 / 5,638 / 45,625 | 5.08 / 18.02 / 48.44 / 48.40 | 5.51 / 24.56 / 49.41 / 49.49 | 73,493 |
+| W8A8 (INT8) | 254 / 3,984 / 5,704 / 6,775 | 42 / 61 / 102 / 14,582 | 50 / 134 / 188 / 32,750 | 4.88 / 10.70 / 23.66 / 35.41 | 5.23 / 14.68 / 29.05 / 36.08 | 73,545 |
+| FP8_BLOCK | 254 / 3,987 / 5,719 / 6,695 | 40 / 55 / 96 / 14,641 | 56 / 120 / 182 / 33,253 | 4.70 / 10.05 / 20.43 / 36.15 | 4.99 / 13.83 / 28.27 / 36.84 | 73,719 |
 
-Rates 1, 16, 24 and inf shown; the full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed. Peak GPU memory is sampled with nvidia-smi every 100 ms; vLLM reserves 90% of the GPU up front, so it is about the same for every model; the table below shows how that memory is split between weights and KV cache.
+Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them. The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
+
+![Output throughput vs request rate](results/bench/throughput.png)
+![TTFT p50 and p99 vs request rate](results/bench/ttft.png)
+![TPOT p50 and p99 vs request rate](results/bench/tpot.png)
+
+Peak GPU memory is sampled with nvidia-smi every 100 ms; vLLM reserves 90% of the GPU up front, so it is about the same for every model; the table below shows how that memory is split between weights and KV cache.
 
 | Model | Weights (GiB) | KV cache (GiB) | KV cache (tokens) |
 |---|---|---|---|
@@ -159,6 +154,6 @@ Rates 1, 16, 24 and inf shown; the full sweep (1, 4, 8, 16, 24, 32 and inf) is i
 | W8A8 (INT8) | 8.80 | 60.93 | 439,296 |
 | FP8_BLOCK | 8.80 | 60.93 | 438,272 |
 
-- **The 8-bit models are fastest at every load.** W8A8 reaches 6,775 output tok/s at rate inf and FP8_BLOCK 6,695, 28% and 26% above BF16 (5,306), because their INT8 and FP8 kernels run the matrix multiplies on 8-bit tensor cores. At rate 24, where BF16 already queues (TTFT p50 513 ms), both still answer in about 100 ms. FP8_BLOCK has the lowest median TTFT and TPOT up to rate 24 (TPOT p50 4.70 ms at rate 1, 32% below BF16).
-- **AWQ only helps at light load.** Its 4-bit weights cut TPOT by 26% at rate 1, but from rate 16 it is slower than BF16 (TPOT p50 +9%) and its peak throughput is 6% lower (4,988 tok/s). Its kernel (Machete) unpacks the weights and still multiplies in BF16, so the smaller weights stop paying off once the GPU is compute-bound.
+- **The 8-bit models are fastest at every load.** W8A8 reaches 6,775 output tok/s at rate inf and FP8_BLOCK 6,695, 28% and 26% above BF16 (5,306), because their INT8 and FP8 kernels (`CutlassInt8ScaledMMLinearKernel` and `FlashInferFp8DeepGEMMDynamicBlockScaledKernel`) run the matrix multiplies on 8-bit tensor cores. At rate 24, where BF16 already queues (TTFT p50 513 ms), both still answer in about 100 ms. FP8_BLOCK has the lowest median TTFT and TPOT up to rate 24 (TPOT p50 4.70 ms at rate 1, 32% below BF16).
+- **AWQ only helps at light load.** Its 4-bit weights cut TPOT by 26% at rate 1, but from rate 16 it is slower than BF16 (TPOT p50 +9%) and its peak throughput is 6% lower (4,988 tok/s). Its kernel (`MacheteLinearKernel`) unpacks the weights and still multiplies in BF16, so the smaller weights stop paying off once the GPU is compute-bound.
 - **The extra KV cache from smaller weights does not matter at these settings.** Even BF16's 392,192 tokens hold about 306 requests of 1,280 tokens, more than the 256 that `--max-num-seqs` allows, so peak throughput is set by compute, not memory. AWQ's larger KV cache (460,288 tokens) would pay off only with longer contexts or a higher concurrency limit.
