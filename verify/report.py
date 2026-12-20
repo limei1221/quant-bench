@@ -1,14 +1,12 @@
-"""Markdown tables for README.md:
+"""Print Markdown tables of the results:
   quantization - from results/quantize/<model>.json (written by quantize_qwen3.py)
   vllm_eval    - from results/vllm_eval_<label>.json (written by verify/run_vllm_eval.sh)
 
-Usage: python3 verify/report.py            print the tables
-       python3 verify/report.py --readme   also replace each table between its markers in README.md
+Usage: python3 verify/report.py
 """
 import glob
 import json
 import os
-import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 NAMES = {
@@ -69,17 +67,3 @@ def vllm_table():
 tables = {"quantization": quant_table(), "vllm_eval": vllm_table()}
 for name, table in tables.items():
     print(f"## {name}\n{table or '(no results yet)'}\n")
-
-if "--readme" in sys.argv:
-    path = os.path.join(ROOT, "README.md")
-    text = open(path).read()
-    for name, table in tables.items():
-        begin, end = f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
-        if table is None:
-            continue
-        if begin not in text or end not in text:
-            sys.exit(f"README.md has no {begin} ... {end} markers")
-        head, rest = text.split(begin, 1)
-        text = f"{head}{begin}\n{table}\n{end}{rest.split(end, 1)[1]}"
-    open(path, "w").write(text)
-    print("README.md updated")

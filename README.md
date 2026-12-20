@@ -51,9 +51,8 @@ Quantize Qwen3-8B to FP8 W8A8 (128×128 block weights, same scheme as the offici
 python -u quantize_qwen3.py FP8_BLOCK
 ```
 
-Each run writes `results/quantize/<model>.json`; `python verify/report.py --readme` turns them into this table:
+Each run writes `results/quantize/<model>.json`; `python verify/report.py` prints them as this table:
 
-<!-- quantization:begin -->
 | Model | Method | Calibration | Quantize time | Peak GPU memory | Weights on disk | vs BF16 |
 |---|---|---|---|---|---|---|
 | Qwen3-8B (BF16) | — | — | — | — | 15.26 GiB | 100% |
@@ -64,7 +63,6 @@ Each run writes `results/quantize/<model>.json`; `python verify/report.py --read
 | Qwen3-8B-FP8-Block | RTN | none | 0.2 min | 2.9 GiB | 8.79 GiB | 58% |
 
 Quantize time excludes the model download; peak GPU memory is PyTorch's peak allocation during the run.
-<!-- quantization:end -->
 
 ### Quick check
 
@@ -76,10 +74,9 @@ A few minutes per model, so run it before the full lm_eval suite.
 
 ```bash
 verify/run_vllm_eval.sh                 # all models; or pass labels, e.g. verify/run_vllm_eval.sh bf16 fp8_block
-python verify/report.py --readme       # -> table below
+python verify/report.py                 # -> table below
 ```
 
-<!-- vllm_eval:begin -->
 | Model | WikiText-2 perplexity ↓ | vs BF16 |
 |---|---|---|
 | Qwen3-8B (BF16) | 9.357 | — |
@@ -90,7 +87,6 @@ python verify/report.py --readme       # -> table below
 | Qwen3-8B-FP8-Dynamic | 9.448 | +1.0% |
 | Qwen3-8B-FP8-Block | 9.450 | +1.0% |
 | Qwen3-8B-FP8 (official) | 9.459 | +1.1% |
-<!-- vllm_eval:end -->
 
 ### Evaluate
 
