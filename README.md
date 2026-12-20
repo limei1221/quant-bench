@@ -105,11 +105,11 @@ python eval/score_thinking.py    # -> results/lm_eval/thinking_scored.json
 | Model | MMLU-Redux (Non-Thinking) ↑ | GPQA Diamond (Non-Thinking) ↑ | AIME24 (Thinking) ↑ | AIME25 (Thinking) ↑ | AIME pooled (Thinking) ↑ |
 |---|---|---|---|---|---|
 | Qwen3-8B (BF16) | 75.67 ± 0.56 | 43.43 ± 3.53 | 76.67 ± 7.85 | 70.00 ± 8.51 | 73.33 ± 5.76 |
-| Qwen3-8B-W4A16-ASYM-AWQ | 74.37 ± 0.57 | 41.92 ± 3.52 | 73.33 ± 8.21 | 70.00 ± 8.51 | 71.67 ± 5.87 |
+| Qwen3-8B-W4A16-ASYM-AWQ | **74.37 ± 0.57** | 41.92 ± 3.52 | 73.33 ± 8.21 | 70.00 ± 8.51 | 71.67 ± 5.87 |
 | Qwen3-8B-W8A8-Dynamic-Per-Token | 75.82 ± 0.56 | 50.00 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
 | Qwen3-8B-FP8-Block | 75.38 ± 0.56 | 47.98 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
 
-Accuracy in %, ± one standard error. MMLU-Redux: 5,330 questions; GPQA Diamond: 198; AIME24 and AIME25: 30 each, one sample per problem. Every model saw identical prompts.
+Accuracy in %, ± one standard error. MMLU-Redux: 5,330 questions; GPQA Diamond: 198; AIME24 and AIME25: 30 each, one sample per problem. Every model saw identical prompts. Bold marks a significant difference from Qwen3-8B (BF16): p < 0.05 in a paired McNemar test on the same questions.
 
 - **The 8-bit models match Qwen3-8B (BF16).** On MMLU-Redux, the largest benchmark, Qwen3-8B-W8A8-Dynamic-Per-Token is +0.15 and Qwen3-8B-FP8-Block −0.28 points from Qwen3-8B (BF16). A paired test on the same questions (McNemar) finds no significant difference (p = 0.64 and 0.30), and Qwen3-8B-W8A8-Dynamic-Per-Token vs Qwen3-8B-FP8-Block is not separable either (+0.43, p = 0.19). Qwen3-8B-W4A16-ASYM-AWQ's 1.3-point drop on MMLU-Redux is the only significant change in the table (p < 0.001).
 - **The 8-bit lead on GPQA Diamond is not significant.** Qwen3-8B-W8A8-Dynamic-Per-Token and Qwen3-8B-FP8-Block score 6.6 and 4.5 points above Qwen3-8B (BF16), but neither gap passes a paired test (p = 0.08 and 0.23). The scores partly follow how often a model ends without an extractable answer within 2,048 tokens: the 8-bit models fail least (20 and 17 of 198), Qwen3-8B (BF16) fails on 23, and Qwen3-8B-W4A16-ASYM-AWQ fails most (36) and scores lowest.
@@ -128,6 +128,8 @@ python bench/summarize.py                 # -> results/bench/summary.csv
 python bench/plot_bench.py                # -> results/bench/{throughput,ttft,tpot}.png
 ```
 
+Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them.
+
 | Model | Output throughput (tok/s) ↑ | TTFT p50 (ms) ↓ | TTFT p99 (ms) ↓ | TPOT p50 (ms) ↓ | TPOT p99 (ms) ↓ | Peak GPU memory (MiB) |
 |---|---|---|---|---|---|---|
 | Qwen3-8B (BF16) | 254 / 3,934 / 5,159 / 5,306 | 47 / 80 / 513 / 19,054 | 60 / 196 / 3,966 / 42,635 | 6.87 / 16.49 / 45.97 / 45.81 | 7.31 / 22.49 / 47.58 / 47.08 | 73,547 |
@@ -135,7 +137,7 @@ python bench/plot_bench.py                # -> results/bench/{throughput,ttft,tp
 | Qwen3-8B-W8A8-Dynamic-Per-Token | 254 / 3,984 / 5,704 / 6,775 | 42 / 61 / 102 / 14,582 | 50 / 134 / 188 / 32,750 | 4.88 / 10.70 / 23.66 / 35.41 | 5.23 / 14.68 / 29.05 / 36.08 | 73,545 |
 | Qwen3-8B-FP8-Block | 254 / 3,987 / 5,719 / 6,695 | 40 / 55 / 96 / 14,641 | 56 / 120 / 182 / 33,253 | 4.70 / 10.05 / 20.43 / 36.15 | 4.99 / 13.83 / 28.27 / 36.84 | 73,719 |
 
-Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them. The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
+The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
 
 ![Output throughput vs request rate](results/bench/throughput.png)
 ![TTFT p50 and p99 vs request rate](results/bench/ttft.png)
