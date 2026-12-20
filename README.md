@@ -31,7 +31,7 @@ Quantize Qwen3-8B to W4A16 using GPTQ:
 python -u quantize_qwen3.py W4A16
 ```
 
-Quantize Qwen3-8B to W4A16 using AWQ:
+Quantize Qwen3-8B to W4A16 using AWQ (INT4 asymmetric, group size 128, same scheme as the official Qwen3-8B-AWQ):
 ```bash
 python -u quantize_qwen3.py W4A16_ASYM --method awq
 ```
@@ -46,7 +46,7 @@ Quantize Qwen3-8B to FP8 W8A8 (per-channel weights):
 python -u quantize_qwen3.py FP8_DYNAMIC
 ```
 
-Quantize Qwen3-8B to FP8 W8A8 (128×128 block weights, same layout as the official Qwen3-8B-FP8):
+Quantize Qwen3-8B to FP8 W8A8 (128×128 block weights, same scheme as the official Qwen3-8B-FP8):
 ```bash
 python -u quantize_qwen3.py FP8_BLOCK
 ```
@@ -83,12 +83,12 @@ python verify/report.py --readme       # -> table below
 | Model | WikiText-2 perplexity ↓ | vs BF16 |
 |---|---|---|
 | Qwen3-8B (BF16) | 9.357 | — |
+| Qwen3-8B-AWQ (official) | 9.829 | +5.0% |
 | Qwen3-8B-W4A16-G128 | 9.777 | +4.5% |
 | Qwen3-8B-W4A16-ASYM-AWQ | 9.706 | +3.7% |
 | Qwen3-8B-W8A8-Dynamic-Per-Token | 9.229 | -1.4% |
 | Qwen3-8B-FP8-Dynamic | 9.448 | +1.0% |
 | Qwen3-8B-FP8-Block | 9.450 | +1.0% |
-| Qwen3-8B-AWQ (official) | 9.829 | +5.0% |
 | Qwen3-8B-FP8 (official) | 9.459 | +1.1% |
 <!-- vllm_eval:end -->
 
