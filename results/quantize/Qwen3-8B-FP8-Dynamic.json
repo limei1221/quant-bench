@@ -1,0 +1,20 @@
+{
+ "model": "Qwen3-8B-FP8-Dynamic",
+ "scheme": "FP8_DYNAMIC",
+ "observer": null,
+ "method": "RTN",
+ "calib_samples": null,
+ "calib_tokens": null,
+ "max_len": null,
+ "timings_s": {
+  "model load (from local cache)": 0.36373722995631397,
+  "quantize (oneshot)": 2.338451736839488,
+  "save": 6.851099622203037
+ },
+ "total_s": 9.55328858899884,
+ "peak_gpu_mem_gib": 2.900397300720215,
+ "weights_gib": 8.790364421904087,
+ "bf16_weights_gib": 15.256476379930973,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "llmcompressor": "0.15.0"
+}

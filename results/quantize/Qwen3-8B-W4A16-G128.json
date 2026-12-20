@@ -1,0 +1,21 @@
+{
+ "model": "Qwen3-8B-W4A16-G128",
+ "scheme": "W4A16",
+ "observer": null,
+ "method": "GPTQ",
+ "calib_samples": 512,
+ "calib_tokens": 572273,
+ "max_len": 2048,
+ "timings_s": {
+  "calibration data (incl. dataset download)": 39.274394628824666,
+  "model load (from local cache)": 0.33140215603634715,
+  "quantize (oneshot)": 335.8072043589782,
+  "save": 5.7971089000348
+ },
+ "total_s": 381.210110043874,
+ "peak_gpu_mem_gib": 4.907476902008057,
+ "weights_gib": 5.654482319951057,
+ "bf16_weights_gib": 15.256476379930973,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "llmcompressor": "0.15.0"
+}

@@ -1,0 +1,21 @@
+{
+ "model": "Qwen3-8B-W8A8-Dynamic-Per-Token",
+ "scheme": "W8A8",
+ "observer": null,
+ "method": "SmoothQuant + GPTQ",
+ "calib_samples": 512,
+ "calib_tokens": 572273,
+ "max_len": 2048,
+ "timings_s": {
+  "calibration data (incl. dataset download)": 2.462754175066948,
+  "model load (from local cache)": 0.32152306311763823,
+  "quantize (oneshot)": 452.16583372396417,
+  "save": 6.929444923065603
+ },
+ "total_s": 461.87955588521436,
+ "peak_gpu_mem_gib": 4.6383185386657715,
+ "weights_gib": 8.790363252162933,
+ "bf16_weights_gib": 15.256476379930973,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "llmcompressor": "0.15.0"
+}

@@ -1,0 +1,5 @@
+{
+ "model": "./models/Qwen3-8B-FP8-Dynamic",
+ "ppl": 9.447694339580744,
+ "tokens": 163760
+}

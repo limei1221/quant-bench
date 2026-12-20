@@ -1,0 +1,5 @@
+{
+ "model": "./models/Qwen3-8B-W4A16-ASYM-AWQ",
+ "ppl": 9.705567366656728,
+ "tokens": 163760
+}

@@ -1,0 +1,21 @@
+{
+ "model": "Qwen3-8B-W4A16-ASYM-AWQ",
+ "scheme": "W4A16_ASYM",
+ "observer": null,
+ "method": "AWQ + RTN",
+ "calib_samples": 512,
+ "calib_tokens": 572273,
+ "max_len": 2048,
+ "timings_s": {
+  "calibration data (incl. dataset download)": 2.534412989858538,
+  "model load (from local cache)": 0.3580833568703383,
+  "quantize (oneshot)": 694.3293419070542,
+  "save": 4.794516910100356
+ },
+ "total_s": 702.0163551638834,
+ "peak_gpu_mem_gib": 33.319098472595215,
+ "weights_gib": 5.679779693484306,
+ "bf16_weights_gib": 15.256476379930973,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "llmcompressor": "0.15.0"
+}

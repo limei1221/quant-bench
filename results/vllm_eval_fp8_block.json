@@ -1,0 +1,5 @@
+{
+ "model": "./models/Qwen3-8B-FP8-Block",
+ "ppl": 9.449905958489998,
+ "tokens": 163760
+}

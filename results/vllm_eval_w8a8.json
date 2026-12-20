@@ -1,0 +1,5 @@
+{
+ "model": "./models/Qwen3-8B-W8A8-Dynamic-Per-Token",
+ "ppl": 9.228681715063331,
+ "tokens": 163760
+}
