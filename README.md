@@ -68,7 +68,7 @@ Quantize time excludes the model download; peak GPU memory is PyTorch's peak all
 
 ### Quick check
 
-WikiText-2 perplexity (80 windows of 2048 tokens) for 8 models: BF16, every quantized model, and two official Qwen3-8B quantized models:
+WikiText-2 perplexity (80 windows of 2048 tokens) for 8 models: Qwen3-8B (BF16), every quantized model, and two official Qwen3-8B quantized models:
 - [Qwen3-8B-AWQ](https://huggingface.co/Qwen/Qwen3-8B-AWQ)
 - [Qwen3-8B-FP8](https://huggingface.co/Qwen/Qwen3-8B-FP8)
 
@@ -96,7 +96,7 @@ python verify/report.py --readme       # -> table below
 
 Evaluate model quality using lm_eval: MMLU-Redux and GPQA Diamond in non-thinking mode (greedy), AIME24 and AIME25 in thinking mode (one sample per problem). The AIME score pools both years into one 60-problem score; `score_thinking.py` also reports each year.
 
-Run it on 4 models: BF16, W4A16_ASYM (AWQ), W8A8 (INT8) and FP8_BLOCK.
+Run it on 4 models: Qwen3-8B (BF16), Qwen3-8B-W4A16-ASYM-AWQ, Qwen3-8B-W8A8-Dynamic-Per-Token and Qwen3-8B-FP8-Block.
 
 ```bash
 eval/run_lm_eval.sh Qwen/Qwen3-8B                            bf16
@@ -115,13 +115,13 @@ python eval/score_thinking.py    # -> results/lm_eval/thinking_scored.json
 
 Accuracy in %, ± one standard error. MMLU-Redux: 5,330 questions; GPQA Diamond: 198; AIME24 and AIME25: 30 each, one sample per problem. Every model saw identical prompts.
 
-- **The 8-bit models match BF16.** On MMLU-Redux, the largest benchmark, W8A8 is +0.15 and FP8_BLOCK −0.28 points from BF16. A paired test on the same questions (McNemar) finds no significant difference (p = 0.64 and 0.30), and W8A8 vs FP8_BLOCK is not separable either (+0.43, p = 0.19). AWQ's 1.3-point drop on MMLU-Redux is the only significant change in the table (p < 0.001).
-- **The 8-bit lead on GPQA Diamond is not significant.** W8A8 and FP8_BLOCK score above BF16 (+6.6 and +4.5 points), but neither gap passes a paired test (p = 0.08 and 0.23). The scores partly follow how often a model ends without an extractable answer within 2,048 tokens: the 8-bit models fail least (20 and 17 of 198, against BF16's 23), AWQ most (36) and scores lowest.
-- **AIME is too small to rank the models.** All three quantized models solve 1–3 fewer of the 60 problems than BF16, each gap within about one standard error of the paired difference (p ≥ 0.5). Ranking them on AIME would need several samples per problem.
+- **The 8-bit models match Qwen3-8B (BF16).** On MMLU-Redux, the largest benchmark, Qwen3-8B-W8A8-Dynamic-Per-Token is +0.15 and Qwen3-8B-FP8-Block −0.28 points from Qwen3-8B (BF16). A paired test on the same questions (McNemar) finds no significant difference (p = 0.64 and 0.30), and Qwen3-8B-W8A8-Dynamic-Per-Token vs Qwen3-8B-FP8-Block is not separable either (+0.43, p = 0.19). Qwen3-8B-W4A16-ASYM-AWQ's 1.3-point drop on MMLU-Redux is the only significant change in the table (p < 0.001).
+- **The 8-bit lead on GPQA Diamond is not significant.** Qwen3-8B-W8A8-Dynamic-Per-Token and Qwen3-8B-FP8-Block score 6.6 and 4.5 points above Qwen3-8B (BF16), but neither gap passes a paired test (p = 0.08 and 0.23). The scores partly follow how often a model ends without an extractable answer within 2,048 tokens: the 8-bit models fail least (20 and 17 of 198), Qwen3-8B (BF16) fails on 23, and Qwen3-8B-W4A16-ASYM-AWQ fails most (36) and scores lowest.
+- **AIME is too small to rank the models.** All three quantized models solve 1–3 fewer of the 60 problems than Qwen3-8B (BF16), each gap within about one standard error of the paired difference (p ≥ 0.5). Ranking them on AIME would need several samples per problem.
 
 ### Serving Benchmark
 
-Serve BF16, W4A16_ASYM (AWQ), W8A8 (INT8) and FP8_BLOCK with vllm at request rates 1, 4, 8, 16, 24, 32 and inf (requests/s). Rate 1 measures latency at light load, inf measures peak throughput, and the rates in between show where each model saturates on an H100.
+Serve Qwen3-8B (BF16), Qwen3-8B-W4A16-ASYM-AWQ, Qwen3-8B-W8A8-Dynamic-Per-Token and Qwen3-8B-FP8-Block with vllm at request rates 1, 4, 8, 16, 24, 32 and inf (requests/s). Rate 1 measures latency at light load, inf measures peak throughput, and the rates in between show where each model saturates on an H100.
 
 ```bash
 bench/run_bench.sh Qwen/Qwen3-8B                            bf16           "1 4 8 16 24 32 inf"
@@ -154,6 +154,6 @@ Peak GPU memory is sampled with nvidia-smi every 100 ms; vLLM reserves 90% of th
 | Qwen3-8B-W8A8-Dynamic-Per-Token | 8.80 | 60.93 | 439,296 |
 | Qwen3-8B-FP8-Block | 8.80 | 60.93 | 438,272 |
 
-- **The 8-bit models are fastest at every load.** W8A8 reaches 6,775 output tok/s at rate inf and FP8_BLOCK 6,695, 28% and 26% above BF16 (5,306), because their INT8 and FP8 kernels (`CutlassInt8ScaledMMLinearKernel` and `FlashInferFp8DeepGEMMDynamicBlockScaledKernel`) run the matrix multiplies on 8-bit tensor cores. At rate 24, where BF16 already queues (TTFT p50 513 ms), both still answer in about 100 ms. FP8_BLOCK has the lowest median TTFT and TPOT up to rate 24 (TPOT p50 4.70 ms at rate 1, 32% below BF16).
-- **AWQ only helps at light load.** Its 4-bit weights cut TPOT by 26% at rate 1, but from rate 16 it is slower than BF16 (TPOT p50 +9%) and its peak throughput is 6% lower (4,988 tok/s). Its kernel (`MacheteLinearKernel`) unpacks the weights and still multiplies in BF16, so the smaller weights stop paying off once the GPU is compute-bound.
-- **The extra KV cache from smaller weights does not matter at these settings.** Even BF16's 392,192 tokens hold about 306 requests of 1,280 tokens, more than the 256 that `--max-num-seqs` allows, so peak throughput is set by compute, not memory. AWQ's larger KV cache (460,288 tokens) would pay off only with longer contexts or a higher concurrency limit.
+- **The 8-bit models are fastest at every load.** Qwen3-8B-W8A8-Dynamic-Per-Token reaches 6,775 output tok/s at rate inf and Qwen3-8B-FP8-Block 6,695, 28% and 26% above the 5,306 of Qwen3-8B (BF16), because their INT8 and FP8 kernels (`CutlassInt8ScaledMMLinearKernel` and `FlashInferFp8DeepGEMMDynamicBlockScaledKernel`) run the matrix multiplies on 8-bit tensor cores. At rate 24, where Qwen3-8B (BF16) already queues (TTFT p50 513 ms), both still answer in about 100 ms. Qwen3-8B-FP8-Block has the lowest median TTFT and TPOT up to rate 24; at rate 1 its TPOT p50 is 4.70 ms, 32% below Qwen3-8B (BF16).
+- **Qwen3-8B-W4A16-ASYM-AWQ only helps at light load.** Its 4-bit weights cut TPOT by 26% at rate 1, but from rate 16 its TPOT p50 is 9% higher than Qwen3-8B (BF16) and its peak throughput is 6% lower (4,988 tok/s). Its kernel (`MacheteLinearKernel`) unpacks the weights and still multiplies in BF16, so the smaller weights stop paying off once the GPU is compute-bound.
+- **The extra KV cache from smaller weights does not matter at these settings.** Even the 392,192 tokens of Qwen3-8B (BF16) hold about 306 requests of 1,280 tokens, more than the 256 that `--max-num-seqs` allows, so peak throughput is set by compute, not memory. Qwen3-8B-W4A16-ASYM-AWQ's larger KV cache (460,288 tokens) would pay off only with longer contexts or a higher concurrency limit.
