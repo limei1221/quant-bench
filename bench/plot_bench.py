@@ -17,9 +17,9 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 RATES = ["1", "4", "8", "16", "24", "32", "inf"]
 MODELS = [
     ("bf16", "Qwen3-8B (BF16)", "#257de0"),
-    ("w4a16_asym_awq", "W4A16_ASYM (AWQ)", "#f47230"),
-    ("w8a8", "W8A8 (INT8)", "#00b894"),
-    ("fp8_block", "FP8_BLOCK", "#f2a600"),
+    ("w4a16_asym_awq", "Qwen3-8B-W4A16-ASYM-AWQ", "#f47230"),
+    ("w8a8", "Qwen3-8B-W8A8-Dynamic-Per-Token", "#00b894"),
+    ("fp8_block", "Qwen3-8B-FP8-Block", "#f2a600"),
 ]
 
 rows = list(csv.DictReader(open(os.path.join(ROOT, "results/bench/summary.csv"))))

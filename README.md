@@ -83,11 +83,11 @@ python verify/report.py --readme       # -> table below
 | Model | WikiText-2 perplexity ↓ | vs BF16 |
 |---|---|---|
 | Qwen3-8B (BF16) | 9.357 | — |
-| W4A16 (GPTQ) | 9.777 | +4.5% |
-| W4A16_ASYM (AWQ) | 9.706 | +3.7% |
-| W8A8 (INT8) | 9.229 | -1.4% |
-| FP8_DYNAMIC | 9.448 | +1.0% |
-| FP8_BLOCK | 9.450 | +1.0% |
+| Qwen3-8B-W4A16-G128 | 9.777 | +4.5% |
+| Qwen3-8B-W4A16-ASYM-AWQ | 9.706 | +3.7% |
+| Qwen3-8B-W8A8-Dynamic-Per-Token | 9.229 | -1.4% |
+| Qwen3-8B-FP8-Dynamic | 9.448 | +1.0% |
+| Qwen3-8B-FP8-Block | 9.450 | +1.0% |
 | Qwen3-8B-AWQ (official) | 9.829 | +5.0% |
 | Qwen3-8B-FP8 (official) | 9.459 | +1.1% |
 <!-- vllm_eval:end -->
@@ -109,9 +109,9 @@ python eval/score_thinking.py    # -> results/lm_eval/thinking_scored.json
 | Model | MMLU-Redux (Non-Thinking) ↑ | GPQA Diamond (Non-Thinking) ↑ | AIME24 (Thinking) ↑ | AIME25 (Thinking) ↑ | AIME pooled (Thinking) ↑ |
 |---|---|---|---|---|---|
 | Qwen3-8B (BF16) | 75.67 ± 0.56 | 43.43 ± 3.53 | 76.67 ± 7.85 | 70.00 ± 8.51 | 73.33 ± 5.76 |
-| W4A16_ASYM (AWQ) | 74.37 ± 0.57 | 41.92 ± 3.52 | 73.33 ± 8.21 | 70.00 ± 8.51 | 71.67 ± 5.87 |
-| W8A8 (INT8) | 75.82 ± 0.56 | 50.00 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
-| FP8_BLOCK | 75.38 ± 0.56 | 47.98 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
+| Qwen3-8B-W4A16-ASYM-AWQ | 74.37 ± 0.57 | 41.92 ± 3.52 | 73.33 ± 8.21 | 70.00 ± 8.51 | 71.67 ± 5.87 |
+| Qwen3-8B-W8A8-Dynamic-Per-Token | 75.82 ± 0.56 | 50.00 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
+| Qwen3-8B-FP8-Block | 75.38 ± 0.56 | 47.98 ± 3.56 | 73.33 ± 8.21 | 63.33 ± 8.95 | 68.33 ± 6.06 |
 
 Accuracy in %, ± one standard error. MMLU-Redux: 5,330 questions; GPQA Diamond: 198; AIME24 and AIME25: 30 each, one sample per problem. Every model saw identical prompts.
 
@@ -135,9 +135,9 @@ python bench/plot_bench.py                # -> results/bench/{throughput,ttft,tp
 | Model | Output throughput (tok/s) ↑ | TTFT p50 (ms) ↓ | TTFT p99 (ms) ↓ | TPOT p50 (ms) ↓ | TPOT p99 (ms) ↓ | Peak GPU memory (MiB) |
 |---|---|---|---|---|---|---|
 | Qwen3-8B (BF16) | 254 / 3,934 / 5,159 / 5,306 | 47 / 80 / 513 / 19,054 | 60 / 196 / 3,966 / 42,635 | 6.87 / 16.49 / 45.97 / 45.81 | 7.31 / 22.49 / 47.58 / 47.08 | 73,547 |
-| W4A16_ASYM (AWQ) | 254 / 3,941 / 4,990 / 4,988 | 49 / 93 / 1,357 / 20,678 | 60 / 223 / 5,638 / 45,625 | 5.08 / 18.02 / 48.44 / 48.40 | 5.51 / 24.56 / 49.41 / 49.49 | 73,493 |
-| W8A8 (INT8) | 254 / 3,984 / 5,704 / 6,775 | 42 / 61 / 102 / 14,582 | 50 / 134 / 188 / 32,750 | 4.88 / 10.70 / 23.66 / 35.41 | 5.23 / 14.68 / 29.05 / 36.08 | 73,545 |
-| FP8_BLOCK | 254 / 3,987 / 5,719 / 6,695 | 40 / 55 / 96 / 14,641 | 56 / 120 / 182 / 33,253 | 4.70 / 10.05 / 20.43 / 36.15 | 4.99 / 13.83 / 28.27 / 36.84 | 73,719 |
+| Qwen3-8B-W4A16-ASYM-AWQ | 254 / 3,941 / 4,990 / 4,988 | 49 / 93 / 1,357 / 20,678 | 60 / 223 / 5,638 / 45,625 | 5.08 / 18.02 / 48.44 / 48.40 | 5.51 / 24.56 / 49.41 / 49.49 | 73,493 |
+| Qwen3-8B-W8A8-Dynamic-Per-Token | 254 / 3,984 / 5,704 / 6,775 | 42 / 61 / 102 / 14,582 | 50 / 134 / 188 / 32,750 | 4.88 / 10.70 / 23.66 / 35.41 | 5.23 / 14.68 / 29.05 / 36.08 | 73,545 |
+| Qwen3-8B-FP8-Block | 254 / 3,987 / 5,719 / 6,695 | 40 / 55 / 96 / 14,641 | 56 / 120 / 182 / 33,253 | 4.70 / 10.05 / 20.43 / 36.15 | 4.99 / 13.83 / 28.27 / 36.84 | 73,719 |
 
 Each cell lists rates **1 / 16 / 24 / inf** req/s; peak GPU memory is the highest across them. The full sweep (1, 4, 8, 16, 24, 32 and inf) is in `results/bench/summary.csv`. Random prompts of 1,024 input and 256 output tokens; 200–1,000 requests per rate (1,000 at inf); vLLM with `--gpu-memory-utilization 0.90`, `--max-num-seqs 256`, `--max-num-batched-tokens 8192` and no prefix caching. TTFT is time to first token, TPOT time per output token after the first. No request failed.
 
@@ -150,9 +150,9 @@ Peak GPU memory is sampled with nvidia-smi every 100 ms; vLLM reserves 90% of th
 | Model | Weights (GiB) | KV cache (GiB) | KV cache (tokens) |
 |---|---|---|---|
 | Qwen3-8B (BF16) | 15.27 | 54.47 | 392,192 |
-| W4A16_ASYM (AWQ) | 5.78 | 63.93 | 460,288 |
-| W8A8 (INT8) | 8.80 | 60.93 | 439,296 |
-| FP8_BLOCK | 8.80 | 60.93 | 438,272 |
+| Qwen3-8B-W4A16-ASYM-AWQ | 5.78 | 63.93 | 460,288 |
+| Qwen3-8B-W8A8-Dynamic-Per-Token | 8.80 | 60.93 | 439,296 |
+| Qwen3-8B-FP8-Block | 8.80 | 60.93 | 438,272 |
 
 - **The 8-bit models are fastest at every load.** W8A8 reaches 6,775 output tok/s at rate inf and FP8_BLOCK 6,695, 28% and 26% above BF16 (5,306), because their INT8 and FP8 kernels (`CutlassInt8ScaledMMLinearKernel` and `FlashInferFp8DeepGEMMDynamicBlockScaledKernel`) run the matrix multiplies on 8-bit tensor cores. At rate 24, where BF16 already queues (TTFT p50 513 ms), both still answer in about 100 ms. FP8_BLOCK has the lowest median TTFT and TPOT up to rate 24 (TPOT p50 4.70 ms at rate 1, 32% below BF16).
 - **AWQ only helps at light load.** Its 4-bit weights cut TPOT by 26% at rate 1, but from rate 16 it is slower than BF16 (TPOT p50 +9%) and its peak throughput is 6% lower (4,988 tok/s). Its kernel (`MacheteLinearKernel`) unpacks the weights and still multiplies in BF16, so the smaller weights stop paying off once the GPU is compute-bound.

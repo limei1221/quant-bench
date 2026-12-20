@@ -13,11 +13,11 @@ import sys
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 NAMES = {
     "bf16": "Qwen3-8B (BF16)",
-    "w4a16": "W4A16 (GPTQ)",
-    "w4a16_asym_awq": "W4A16_ASYM (AWQ)",
-    "w8a8": "W8A8 (INT8)",
-    "fp8_dynamic": "FP8_DYNAMIC",
-    "fp8_block": "FP8_BLOCK",
+    "w4a16": "Qwen3-8B-W4A16-G128",
+    "w4a16_asym_awq": "Qwen3-8B-W4A16-ASYM-AWQ",
+    "w8a8": "Qwen3-8B-W8A8-Dynamic-Per-Token",
+    "fp8_dynamic": "Qwen3-8B-FP8-Dynamic",
+    "fp8_block": "Qwen3-8B-FP8-Block",
     "ref_awq": "Qwen3-8B-AWQ (official)",
     "ref_fp8": "Qwen3-8B-FP8 (official)",
 }
