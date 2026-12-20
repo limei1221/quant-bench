@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 LABELS = sys.argv[1:] or ["bf16", "w4a16_asym_awq", "w8a8", "fp8_block"]
-RATES = ["1", "16", "inf"]
+RATES = ["1", "4", "8", "16", "24", "32", "inf"]
 
 
 def server_info(label):

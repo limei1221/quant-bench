@@ -1,7 +1,7 @@
 #!/bin/bash
 # Serve one model with fixed vLLM settings and run `vllm bench serve` at each request rate.
 #
-# Usage: bench/run_bench.sh <model_path_or_repo> <label> ["1 16 inf"] [num_prompts_override]
+# Usage: bench/run_bench.sh <model_path_or_repo> <label> ["1 4 8 16 24 32 inf"] [num_prompts_override]
 # Output: results/bench/<label>/rate_<r>.json, gpumem_rate_<r>.csv
 #         logs/bench_server_<label>.log, logs/bench_client_<label>_rate_<r>.log
 set -euo pipefail
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 MODEL=$1
 LABEL=$2
-RATES=${3:-"1 16 inf"}
+RATES=${3:-"1 4 8 16 24 32 inf"}
 NUM_OVERRIDE=${4:-}
 
 PORT=18000

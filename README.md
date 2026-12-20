@@ -90,12 +90,12 @@ python eval/score_thinking.py    # -> results/lm_eval/thinking_scored.json
 
 ### Serving Benchmark
 
-Serve BF16, W4A16_ASYM (AWQ), W8A8 (INT8) and FP8_BLOCK with vllm at request rates 1, 16 and inf.
+Serve BF16, W4A16_ASYM (AWQ), W8A8 (INT8) and FP8_BLOCK with vllm at request rates 1, 4, 8, 16, 24, 32 and inf (requests/s). Rate 1 measures latency at light load, inf measures peak throughput, and the rates in between show where each model saturates on an H100.
 
 ```bash
-bench/run_bench.sh Qwen/Qwen3-8B                            bf16           "1 16 inf"
-bench/run_bench.sh ./models/Qwen3-8B-W4A16-ASYM-AWQ         w4a16_asym_awq "1 16 inf"
-bench/run_bench.sh ./models/Qwen3-8B-W8A8-Dynamic-Per-Token w8a8           "1 16 inf"
-bench/run_bench.sh ./models/Qwen3-8B-FP8-Block              fp8_block      "1 16 inf"
+bench/run_bench.sh Qwen/Qwen3-8B                            bf16           "1 4 8 16 24 32 inf"
+bench/run_bench.sh ./models/Qwen3-8B-W4A16-ASYM-AWQ         w4a16_asym_awq "1 4 8 16 24 32 inf"
+bench/run_bench.sh ./models/Qwen3-8B-W8A8-Dynamic-Per-Token w8a8           "1 4 8 16 24 32 inf"
+bench/run_bench.sh ./models/Qwen3-8B-FP8-Block              fp8_block      "1 4 8 16 24 32 inf"
 python bench/summarize.py                 # -> results/bench/summary.csv
 ```
